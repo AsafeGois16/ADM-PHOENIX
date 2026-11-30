@@ -1155,6 +1155,7 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
 
 </style>
 
+<style>.phx10-chip.natal{background:#f7ead0;color:#795822}</style>
 <style id="phx-do-ficha-v104">
 .phx10-ficha:not(.rosa) .phx-do-subhead{margin:18px 0 9px;padding:10px 0 0;border-top:1px solid #dce7f3;color:#143e68;font-size:.72rem;letter-spacing:.09em}
 .phx10-ficha:not(.rosa) .phx-do-fields .phx10-pair{background:linear-gradient(165deg,#fff,#fbfdff);border:1px solid #dae5f0;border-radius:11px;padding:12px}
@@ -3599,7 +3600,7 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
 (function(){
  'use strict';
  const $=id=>document.getElementById(id);
- const LABELS={phoenix_diagnosticos:'Phoenix Diagnósticos',outubro_rosa:'Outubro Rosa',b2b_do:'B2B · D&O',hbr_experience:'Phoenix Experience / HBR',landing_auto:'Seguro Auto',outros:'Outros cadastros'};
+ const LABELS={phoenix_diagnosticos:'Phoenix Diagnósticos',outubro_rosa:'Outubro Rosa',b2b_do:'B2B · D&O',hbr_experience:'Phoenix Experience / HBR',landing_auto:'Seguro Auto',natal_phoenix_2026:'Natal Phoenix 2026',outros:'Outros cadastros'};
  const state={active:false,seq:0,lead:null,project:'',submission:null,mapa:null,dimensions:[],recommendations:[],rows:[],score:null,scoreOrigin:'',priority:'',registry:null,registryState:'',status:'',source:'',catalog:[],summary:new Map(),catalogLoaded:false,pending:false,v9Rows:[],v9Selected:null,v9Loaded:false};
  const safe=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const str=v=>v===undefined||v===null?'':typeof v==='string'?v.trim():typeof v==='object'?JSON.stringify(v):String(v);
@@ -3708,6 +3709,7 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
  function guess(l){
    const o=[l?.origem,l?.campanha].map(str).join(' ').toLowerCase();
    const t=[str(l?.segmento).slice(0,320),str(l?.interesse).slice(0,160)].join(' ').toLowerCase();
+   if([l?.campanha,l?.origem].some(v=>/^(natal_phoenix_2026|natal phoenix 2026)$/i.test(str(v))))return'natal_phoenix_2026';
    if(/outubro rosa|proteção da mulher|protecao da mulher/.test(o+' '+t))return'outubro_rosa';
    if(/phoenix d&o|patrimônio de quem decide|patrimonio de quem decide|prospecção b2b d&o|b2b\s*\|.*d&o/.test(o+' '+t))return'b2b_do';
    if(/hbr|giro da sorte/.test(o))return'hbr_experience';
@@ -3715,7 +3717,7 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
    if(/seguro auto|landing.*auto/.test(o))return'landing_auto';
    return'outros';
  }
- function leadProject(l){return l?.__v9?'phoenix_diagnosticos':state.summary.get(String(l?.id))?.form_key||guess(l)}
+ function leadProject(l){const inferred=guess(l);return l?.__v9?'phoenix_diagnosticos':inferred==='natal_phoenix_2026'?inferred:state.summary.get(String(l?.id))?.form_key||inferred}
  function scoreInText(l){
    const m=str(l?.segmento).match(/(?:^|\|\s*|\n)\s*[ÍIíi]ndice\s+Phoenix\s*:\s*(\d+(?:[.,]\d+)?)/i);
    return m?validScore(m[1].replace(',','.')):null;
@@ -3724,6 +3726,7 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
  function legacyPriority(l){const m=str(l?.interesse).match(/(?:^|\n)Prioridade:\s*([^\n]+)/i);return m?m[1].trim():''}
  function classifyStatus(l){
    if(l?.__v9)return{value:'completo',label:'Ficha estruturada V9'};
+   if(leadProject(l)==='natal_phoenix_2026'){const complete=natalComplete(l);return {value:complete?'completo':'parcial',label:complete?'Ficha de Natal':'Ficha de Natal parcial'};}
    const normalized=state.summary.get(String(l?.id));
    if(normalized){const hasScore=validScore(normalized.total_score)!==null;
      return {value:hasScore||normalized.status==='completo'?'completo':'parcial',label:hasScore?'Score registrado':normalized.status==='completo'?'Ficha estruturada':'Cadastro parcial'};
@@ -3835,8 +3838,8 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
  function render(){
    if(!state.active)return;
    let leads=currentLeads(),groups={};leads.forEach(l=>{let k=leadProject(l);groups[k]=(groups[k]||0)+1});
-   const gaps=leads.filter(l=>{const k=leadProject(l);return(k==='outubro_rosa'||k==='phoenix_diagnosticos')&&classifyStatus(l).value!=='completo'}).length;
-   const kpis=[['Cadastros',leads.length],['Diagnósticos',groups.phoenix_diagnosticos||0],['Outubro Rosa',groups.outubro_rosa||0],['B2B · D&O',groups.b2b_do||0],['Sem ficha completa',gaps]];
+   const gaps=leads.filter(l=>{const k=leadProject(l);return(k==='outubro_rosa'||k==='phoenix_diagnosticos'||k==='natal_phoenix_2026')&&classifyStatus(l).value!=='completo'}).length;
+   const kpis=[['Cadastros',leads.length],['Diagnósticos',groups.phoenix_diagnosticos||0],['Outubro Rosa',groups.outubro_rosa||0],['B2B · D&O',groups.b2b_do||0],['Natal Phoenix',groups.natal_phoenix_2026||0],['Sem ficha completa',gaps]];
    $('phx10Metrics').innerHTML=kpis.map(([k,v])=>'<div class="phx10-kpi"><strong>'+v+'</strong><span>'+safe(k)+'</span></div>').join('');
    let q=$('phx10Search').value.toLocaleLowerCase('pt-BR').trim(),type=$('phx10Filter').value,st=$('phx10Status').value;
    let filtered=leads.filter(l=>{
@@ -3848,7 +3851,7 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
    $('phx10Count').textContent='Exibindo '+filtered.length+' de '+leads.length+' cadastros visíveis. Clique em “Ficha & PDF” para abrir o registro e consultar as informações armazenadas.';
    $('phx10Rows').innerHTML=filtered.slice(0,600).map(l=>{
      const k=leadProject(l),f=classifyStatus(l),key=typeof getLeadKeyV7==='function'?getLeadKeyV7(l):'id:'+l.id;
-     const chip=k==='outubro_rosa'?'rosa':k==='b2b_do'?'b2b':k==='outros'?'other':'';
+     const chip=k==='outubro_rosa'?'rosa':k==='b2b_do'?'b2b':k==='outros'?'other':k==='natal_phoenix_2026'?'natal':'';
      return '<tr><td><span class="phx10-chip '+chip+'">'+safe(label(k))+'</span></td>'+
        '<td><strong>'+safe(l.nome||'Nome não informado')+'</strong><small class="phx10-sub">'+safe(l.email||l.telefone||'Sem contato')+'</small></td>'+
        '<td>'+safe(l.origem||'Origem não informada')+'<small class="phx10-sub">'+safe(l.campanha||'—')+'</small></td>'+
@@ -3872,8 +3875,26 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
       else if(s.length<160)data.push(['Descrição',s]);
     });return data;
  }
+ function natalData(lead){
+   const fields={};
+   str(lead?.segmento).split(/\s*\|\s*/).forEach(part=>{const i=part.indexOf(':');if(i>0){const key=part.slice(0,i).trim().toLowerCase();if(key==='interesse'||key==='consentimento contato'||key==='cadastro')fields[key]=part.slice(i+1).trim();}});
+   return {interest:str(lead?.interesse)||fields.interesse||'',consent:fields['consentimento contato']||'',submitted:fields.cadastro||''};
+ }
+ function natalComplete(lead){const d=natalData(lead);return [lead?.nome,lead?.email,lead?.telefone,d.interest,d.consent].every(v=>!!str(v));}
+ function natalSections(lead){
+   const d=natalData(lead), missing='Não informado no cadastro';
+   return [
+     ['01 · Dados do cliente',[['Nome completo',str(lead?.nome)||missing],['E-mail',str(lead?.email)||missing],['WhatsApp / telefone',str(lead?.telefone)||missing]]],
+     ['02 · Interesse e autorização de contato',[['Seguro / produto de interesse',d.interest||missing],['Consentimento para contato',d.consent||'Não registrado']]],
+     ['03 · Origem do cadastro',[['Projeto','Natal Phoenix 2026'],['Origem',str(lead?.origem)||missing],['Campanha',str(lead?.campanha)||missing],['Data de envio',d.submitted||date(lead?.created_at)]]]
+   ];
+ }
+ function natalSheetHtml(lead){
+   return natalSections(lead).map(([title,entries])=>'<h4 class="phx10-subhead">'+safe(title)+'</h4><div class="phx10-fields">'+entries.map(([k,v])=>'<div class="phx10-pair"><small>'+safe(k)+'</small><b>'+safe(v)+'</b></div>').join('')+'</div>').join('')+(!natalComplete(lead)?'<div class="phx10-ficha-alert">Cadastro parcial: os campos não registrados estão identificados acima. Não presumir consentimento.</div>':'');
+ }
  function legacyRows(lead,key){
    let result=[];
+   if(key==='natal_phoenix_2026')return natalSections(lead).flatMap(([,rows])=>rows);
    if(key==='b2b_do')result=sectionRows(lead.interesse);
    if(key==='phoenix_diagnosticos'||key==='outubro_rosa'){
       str(lead.segmento).split(/\s*\|\s*/).forEach(p=>{const i=p.indexOf(':');if(i>0&&i<105)result.push([p.slice(0,i).trim(),p.slice(i+1).trim()]);});
@@ -3904,6 +3925,7 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
      const v=scoreInText(lead);if(v!==null){state.score=v;state.scoreOrigin='Índice declarado no cadastro original (texto legado, não validado por mapa)'}
    }
    const card=$('phxProjectFicha');if(!card)return;
+   if(state.project==='natal_phoenix_2026'){state.status=natalComplete(lead)?'completo':'parcial';state.source='Formulário da LP Natal Phoenix 2026 · cadastro original';renderFicha();return;}
    if(state.project==='outros'&&!state.summary.has(String(lead.id))){card.hidden=true;return}
    card.hidden=false;$('phx10FichaSummary').textContent='Consultando a ficha completa no Supabase...';$('phx10FichaContent').innerHTML='';
    try{
@@ -4017,9 +4039,10 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
    const card=$('phxProjectFicha'),proj=state.project;
    if(!card)return;
    card.hidden=false;card.classList.toggle('rosa',proj==='outubro_rosa');
-   $('phx10FichaTitle').textContent=proj==='outubro_rosa'?'Mapa de Proteção da Mulher':proj==='b2b_do'?'Ficha Estratégica D&O':label(proj);
-   $('phx10FichaTag').textContent=proj==='outubro_rosa'?'OUTUBRO ROSA':proj==='b2b_do'?'PROSPECÇÃO B2B':'FICHA DO PROJETO';
+   $('phx10FichaTitle').textContent=proj==='outubro_rosa'?'Mapa de Proteção da Mulher':proj==='b2b_do'?'Ficha Estratégica D&O':proj==='natal_phoenix_2026'?'Natal Phoenix 2026 · Ficha de interesse':label(proj);
+   $('phx10FichaTag').textContent=proj==='outubro_rosa'?'OUTUBRO ROSA':proj==='b2b_do'?'PROSPECÇÃO B2B':proj==='natal_phoenix_2026'?'CAMPANHA DE NATAL':'FICHA DO PROJETO';
    $('phx10FichaSummary').textContent=state.source+' · '+(state.submission?.form_version?'Versão '+state.submission.form_version+' · ':'')+'Registro '+(state.status==='completo'?'estruturado':state.status==='parcial'?'parcial':'legado');
+   if(proj==='natal_phoenix_2026'){$('phx10FichaContent').innerHTML=natalSheetHtml(state.lead);return;}
    let html='';
    if(state.score!==null){html+='<div class="phx10-scorebox"><div class="num">'+Number(state.score).toLocaleString('pt-BR',{maximumFractionDigits:1})+'<span style="font-size:1rem;letter-spacing:0">/100</span></div><div class="desc"><b>Índice de proteção</b><div>'+safe(state.scoreOrigin)+'</div></div></div>'}
    else if(proj==='outubro_rosa'||proj==='phoenix_diagnosticos'){
@@ -4051,12 +4074,16 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
      await load(ref);
      if(state.lead!==ref)throw Error('A seleção mudou. Abra a ficha novamente.');
      const ctor=window.jspdf?.jsPDF;if(!ctor)throw Error('Biblioteca jsPDF não carregada. Atualize o navegador.');
-     const doc=new ctor({unit:'mm',format:'a4',compress:true});const w=210,left=16,right=194,pink=state.project==='outubro_rosa',accent=pink?[178,59,105]:[37,104,171],navy=[17,47,83];let y=0;
+     const doc=new ctor({unit:'mm',format:'a4',compress:true});const w=210,left=16,right=194,pink=state.project==='outubro_rosa',accent=pink?[178,59,105]:state.project==='natal_phoenix_2026'?[174,132,62]:[37,104,171],navy=[17,47,83];let y=0;
      function header(){doc.setFillColor(...navy);doc.rect(0,0,210,31,'F');doc.setFillColor(...accent);doc.rect(0,31,210,1.5,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('PHOENIX | INTELLIGENCE',left,13);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(pdfText($('phx10FichaTitle').textContent),left,23);y=42}
      function space(h=8){if(y+h>276){doc.addPage();header()}}
      function title(t){space(13);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...navy);doc.text(pdfText(t).toUpperCase().slice(0,115),left,y);y+=8;}
      function row(k,v){if(!pdfText(v))return;const name=pdfText(k),value=pdfText(v);doc.setFont('helvetica','bold');doc.setTextColor(...navy);doc.setFontSize(8);const labels=doc.splitTextToSize(name,175);space(labels.length*4+7);labels.forEach(t=>{doc.text(t,left,y);y+=3.9});doc.setFont('helvetica','normal');doc.setTextColor(62,82,101);doc.setFontSize(8);const lines=doc.splitTextToSize(value,176);for(const s of lines){space(4.2);doc.text(s,left,y);y+=4.05}y+=3.2;}
      header();
+     if(state.project==='natal_phoenix_2026'){
+       for(const [section,entries] of natalSections(ref)){title(section);entries.forEach(([k,v])=>row(k,v));}
+       if(!natalComplete(ref)){title('Limitação do registro');row('Status','Cadastro parcial. Não presumir informações ou consentimento não registrados.');}
+     }else{
      title('Identificação e rastreabilidade');
      for(const [k,v] of [['Nome',ref.nome],['E-mail',ref.email],['Telefone',ref.telefone],['CNPJ',ref.cnpj],['Campanha',ref.campanha],['Origem',ref.origem],['Data de cadastro',date(ref.created_at)],['Tipo de ficha',label(state.project)],['Fonte dos dados',state.source]])row(k,v);
      title(state.project==='b2b_do'?'Análise de oportunidade e prioridade':'Mapa de pontuação');
@@ -4083,11 +4110,12 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
      if(state.recommendations.length){title('Recomendações registradas');state.recommendations.forEach((x,i)=>row('Recomendação '+(i+1),recText(x)))}
      if(!state.rows.length&&!state.dimensions.length&&!state.recommendations.length){title('Limitação do registro');row('Dados detalhados','Não constam respostas individuais ou recomendações arquivadas. Consulte a origem antes de elaborar uma proposta.');}
      if(state.project==='outubro_rosa'){title('Nota do relatório');row('Finalidade','Material educativo de proteção. O índice exibido não é diagnóstico médico nem substitui orientação profissional.')}
+     }
      const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setDrawColor(217,225,235);doc.line(left,282,right,282);doc.setTextColor(115,129,143);doc.setFontSize(7);doc.text('Phoenix Insurance · Uso interno · Contém dados pessoais',left,289);doc.text(i+' / '+pages,right,289,{align:'right'})}
      const normalized=(ref.nome||'Lead').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').slice(0,40)||'Lead';
      const file='Phoenix_Ficha_'+state.project+'_'+normalized+'_'+new Date().toISOString().slice(0,10)+'.pdf';doc.save(file);
      const db=client();try{const user=await db?.auth.getUser();if(db&&user?.data?.user?.id&&ref.id&&state.project!=='outros'){
-       const log=await db.from('phoenix_form_pdf_exports').insert({lead_id:ref.id,submission_id:state.submission?.id||null,form_key:state.project,document_name:file,generated_by:user.data.user.id,template_version:'10.4-do',report_metadata:{action:'download_iniciado',source:state.source}});
+       const log=await db.from('phoenix_form_pdf_exports').insert({lead_id:ref.id,submission_id:state.submission?.id||null,form_key:state.project,document_name:file,generated_by:user.data.user.id,template_version:state.project==='natal_phoenix_2026'?'10.5-natal':'10.4-do',report_metadata:{action:'download_iniciado',source:state.source}});
        if(log.error)console.warn('[Phoenix projetos] auditoria de PDF:',log.error.message);
      }}catch(e){console.warn('[Phoenix projetos] sem auditoria:',e)}
    }catch(e){console.error('[Phoenix projetos] PDF:',e);alert('Não foi possível gerar o PDF. '+str(e.message||e))}
