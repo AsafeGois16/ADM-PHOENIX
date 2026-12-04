@@ -9,6 +9,57 @@ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const leadId=l=>String(l?.id||'');
 const canSend=()=>['gestor','comercial'].includes(v93Profile?.role);
 const canArchive=()=>v93Profile?.active===true&&v93Profile?.role==='gestor';
+// In-app confirmation: no window.confirm or browser alert.
+const confirmationStyle=document.createElement('style');confirmationStyle.id='nexus-confirm-style';
+confirmationStyle.textContent=`
+#nxConfirmDialog{box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-width:100%;border:1px solid #d6e2ea;border-radius:19px;padding:0;overflow:hidden;color:#15334a;background:#fff;box-shadow:0 24px 90px #071f3850;font-family:inherit;margin:auto}
+#nxConfirmDialog::backdrop{background:rgba(8,29,48,.58);backdrop-filter:blur(3px)}
+#nxConfirmDialog .nx-confirm-body{padding:25px 25px 20px}
+#nxConfirmDialog .nx-confirm-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
+#nxConfirmDialog .nx-confirm-icon{height:48px;width:48px;border-radius:14px;display:grid;place-items:center;background:#e3f1f4;color:#176178}
+#nxConfirmDialog[data-tone=danger] .nx-confirm-icon{background:#fcebec;color:#b13e45}
+#nxConfirmDialog .nx-confirm-icon svg{width:24px;height:24px}
+#nxConfirmDialog .nx-confirm-brand{margin-left:auto;font-size:.62rem;font-weight:800;letter-spacing:.13em;color:#60788c}
+#nxConfirmDialog .nx-confirm-close{width:32px;height:32px;background:#f4f7f9;border:1px solid #e0e8ee;border-radius:8px;color:#526b7d;font-size:20px;cursor:pointer;line-height:1}
+#nxConfirmDialog h2{font-size:1.25rem;font-weight:750;letter-spacing:-.025em;margin:0 0 10px;line-height:1.3;color:#102c47}
+#nxConfirmDialog p{font-size:.86rem;line-height:1.55;color:#526a7b;margin:0}
+#nxConfirmDialog .nx-confirm-record{margin:16px 0;padding:13px 15px;border:1px solid #dce7ed;background:#f6f9fb;border-radius:10px;display:grid;gap:4px;overflow-wrap:anywhere}
+#nxConfirmDialog .nx-confirm-record small{font-size:.64rem;letter-spacing:.1em;font-weight:750;color:#637c90}
+#nxConfirmDialog .nx-confirm-record strong{font-size:.92rem;color:#16394f}
+#nxConfirmDialog .nx-confirm-record span{font-size:.75rem;color:#60788b}
+#nxConfirmDialog .nx-confirm-footer{padding:16px 25px;display:flex;gap:9px;justify-content:flex-end;border-top:1px solid #e1e8ed;background:#f8fafb;flex-wrap:wrap}
+#nxConfirmDialog .nx-confirm-footer button{font:inherit;font-size:.82rem;font-weight:700;border:1px solid #d0dfe7;border-radius:9px;padding:11px 15px;min-height:42px;cursor:pointer;background:white;color:#36576b}
+#nxConfirmDialog .nx-confirm-footer button[data-confirm]{background:#0d536b;color:#fff;border-color:#0d536b}
+#nxConfirmDialog[data-tone=danger] .nx-confirm-footer button[data-confirm]{background:#aa3641;border-color:#aa3641}
+#nxConfirmDialog button:focus-visible{outline:3px solid #3c91ad;outline-offset:3px}
+@media(max-width:480px){#nxConfirmDialog .nx-confirm-body{padding:20px}#nxConfirmDialog .nx-confirm-footer{padding:14px 20px}#nxConfirmDialog .nx-confirm-footer button{flex:1}}
+`;document.head.appendChild(confirmationStyle);
+const confirmDialog=document.createElement('dialog');
+confirmDialog.id='nxConfirmDialog';confirmDialog.setAttribute('aria-labelledby','nxConfirmTitle');confirmDialog.setAttribute('aria-describedby','nxConfirmMessage');
+confirmDialog.innerHTML='<div class="nx-confirm-body"><div class="nx-confirm-top"><span class="nx-confirm-icon" id="nxConfirmIcon" aria-hidden="true"></span><span class="nx-confirm-brand">PHOENIX NEXUS</span><button type="button" class="nx-confirm-close" data-cancel aria-label="Fechar confirmação">×</button></div><h2 id="nxConfirmTitle"></h2><p id="nxConfirmMessage"></p><div class="nx-confirm-record"><small>LEAD SELECIONADO</small><strong id="nxConfirmLead"></strong><span id="nxConfirmOrigin"></span></div><p id="nxConfirmNote"></p></div><div class="nx-confirm-footer"><button type="button" data-cancel autofocus>Cancelar</button><button type="button" data-confirm id="nxConfirmAction">Confirmar</button></div>';
+document.body.appendChild(confirmDialog);
+let confirmResolve=null;
+function settleConfirm(value){
+ if(!confirmResolve)return;
+ const resolve=confirmResolve;confirmResolve=null;
+ if(confirmDialog.open)confirmDialog.close();
+ resolve(value);
+}
+confirmDialog.querySelectorAll('[data-cancel]').forEach(el=>el.addEventListener('click',()=>settleConfirm(false)));
+confirmDialog.querySelector('[data-confirm]').addEventListener('click',()=>settleConfirm(true));
+confirmDialog.addEventListener('cancel',e=>{e.preventDefault();settleConfirm(false)});
+confirmDialog.addEventListener('close',()=>{if(!confirmDialog.open)settleConfirm(false)});
+function confirmInNexus({lead,title,message,note,action,tone='normal',kind}){
+ if(confirmResolve)return Promise.resolve(false);
+ confirmDialog.dataset.tone=tone;
+ $('nxConfirmTitle').textContent=title;$('nxConfirmMessage').textContent=message;
+ $('nxConfirmLead').textContent=lead.nome||'Cadastro sem nome';$('nxConfirmOrigin').textContent=source(lead);
+ $('nxConfirmNote').textContent=note;$('nxConfirmAction').textContent=action;
+ const paths={trash:'<path d="M3 6h18M9 6V4h6v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',restore:'<path d="M3 12a9 9 0 1 1 2.6 6.4M3 12V5M3 12h7"/>',send:'<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/>'};
+ $('nxConfirmIcon').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+paths[kind]+'</svg>';
+ return new Promise(resolve=>{confirmResolve=resolve;try{confirmDialog.showModal();confirmDialog.querySelector('.nx-confirm-footer [data-cancel]').focus()}catch{settleConfirm(false)}});
+}
+
 let archiveRows=new Map(),archiveKnown=false,trashMode=false;
 const archived=id=>archiveRows.get(String(id))?.archived===true;
 function archiveMsg(message,kind='info'){const el=$('nexusArchiveNotice');el.textContent=message;el.dataset.kind=kind;}
@@ -29,8 +80,9 @@ async function readArchive(){
 }
 async function changeArchive(id,restore){
  if(busy||!archiveKnown||!canArchive()||!find(id)||archived(id)!==restore)return;
- const lead=find(id);const name=lead.nome||'este cadastro';
- if(!window.confirm(restore?'Restaurar '+name+' para os leads ativos?':'Mover '+name+' para a Lixeira? A ficha e o cadastro original serão preservados. Isso não exclui registros já encaminhados ao sistema de gestão.'))return;
+ const lead=find(id);
+ if(!await confirmInNexus(restore?{lead,title:'Restaurar lead?',message:'Este cadastro voltará à lista de leads ativos.',note:'A ficha original continuará disponível.',action:'Restaurar lead',kind:'restore'}:{lead,title:'Mover lead para a lixeira?',message:'O cadastro será retirado da lista de leads ativos.',note:'Você poderá restaurá-lo a qualquer momento. A ficha e o cadastro original serão preservados. Registros já enviados ao sistema de gestão não serão excluídos.',action:'Mover para a lixeira',tone:'danger',kind:'trash'}))return;
+ if(busy||!archiveKnown||!canArchive()||!find(id)||archived(id)!==restore||$('nexusView').hidden)return;
  busy=true;prepared=null;table();archiveMsg(restore?'Restaurando...':'Movendo para a lixeira...');
  let changed=false;
  try{
@@ -109,7 +161,7 @@ async function render(){
  if(generation===seq)table();
 }
 function open(){window.setPainelV7('base');$('universalBaseView').hidden=true;$('nexusView').hidden=false;$('v7TabBase').classList.remove('active');$('nexusTab').classList.add('active');setSources();render();}
-function close(){closeComplement();archiveRows=new Map();archiveKnown=false;trashMode=false;rows=[];$('nexusView').hidden=true;$('nexusTab').classList.remove('active');prepared=null;++seq;}
+function close(){settleConfirm(false);closeComplement();archiveRows=new Map();archiveKnown=false;trashMode=false;rows=[];$('nexusView').hidden=true;$('nexusTab').classList.remove('active');prepared=null;++seq;}
 function find(id){return todosLeads.find(l=>leadId(l)===id)}
 function preview(blob,id,win){const url=URL.createObjectURL(blob);if(win&&!win.closed){win.location.href=url;}else{const a=document.createElement('a');a.href=url;a.download='Phoenix_Ficha_'+id+'.pdf';a.click()}setTimeout(()=>URL.revokeObjectURL(url),120000)}
 async function review(id){
@@ -127,7 +179,8 @@ async function send(id){
  if(busy||!ready||!known||!canSend()||!archiveKnown||archived(id))return;
  const lead=find(id);if(!lead||noContact(lead))return;
  if(prepared?.id!==id){await review(id);return}
- if(!window.confirm('Confirma que revisou a ficha de '+(lead.nome||'este lead')+' e que os dados podem ser compartilhados com o sistema de gestão para a finalidade comercial?'))return;
+ if(!await confirmInNexus({lead,title:'Encaminhar lead e PDF?',message:'Confirme que você revisou a ficha original e que os dados podem ser compartilhados para a finalidade comercial.',note:'O envio só será considerado concluído após a confirmação do sistema de gestão.',action:'Confirmar envio',kind:'send'}))return;
+ if(busy||!ready||!known||!canSend()||!archiveKnown||archived(id)||prepared?.id!==id||$('nexusView').hidden||!find(id)||noContact(find(id)))return;
  busy=true;table();msg('Encaminhando lead e PDF...');
  try{const pdf=prepared.blob;if(pdf.size>2800000)throw Error('Ficha acima de 2,8 MB. Reduza o PDF antes de enviar.');
  const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(pdf)});
