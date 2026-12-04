@@ -139,5 +139,5 @@ if(typeof original==='function')window.setPainelV7=function(v){
 if(v==='talent'){original('base');$('universalBaseView').hidden=true;view.hidden=false;$('v7TabBase')?.classList.remove('active');document.body.classList.add('phx-talent-mode');$('ptTab').classList.add('active');active=true;refresh();}
 else{active=false;view.hidden=true;document.body.classList.remove('phx-talent-mode');$('ptTab').classList.remove('active');original(v);}
 };
-window.PhoenixTalentRH={open:()=>window.setPainelV7('talent'),refresh};
+window.PhoenixTalentRH={open:()=>window.setPainelV7('talent'),refresh,inline:async function(show){active=!!show;view.hidden=!active; if(!active){$('ptRows').textContent='';$('ptDetail').hidden=true;$('ptDetail').textContent='';$('ptMetrics').textContent='';jobs=[];candidates=[];assessments=[];reports=[];current=null;lastInviteUrl='';$('ptCopyInvite').hidden=true;$('ptInviteNotice').textContent='Convites expiram em 14 dias e aceitam uma única resposta.';return;} $('ptRows').textContent='';$('ptDetail').hidden=true;$('ptMetrics').textContent='';await refresh();}};
 })();
