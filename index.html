@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phoenix Intelligence V10.2 | Projetos, Fichas e PDFs</title>
+    <title>Phoenix Nexus | Central de Leads e Inteligência Comercial</title>
     <link rel="stylesheet" href="nov-blue-adm.css"><link rel="stylesheet" href="talent_module.css"><link rel="stylesheet" href="jarvis_v3.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1168,13 +1168,44 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
 #v7DrawerOverlay.phx-v9-mode .v7-drawer-body > .v7-drawer-card:nth-child(n+5){display:none!important}
 #v7DrawerOverlay.phx-v9-mode .phx10-ficha{border-color:#c9d9ed!important}
 </style>
+<style id="phoenix-nexus-theme">
+:root{--primary:#102c47;--primary-light:#086d87;--bg:#edf2f6;--text:#142e43;--muted:#587080;--border:#d8e3ea;--accent:#b99661}
+body{background:#edf2f6;font-family:Inter,system-ui,sans-serif}
+.login-screen{background:radial-gradient(ellipse at 12% 16%,#174c67,#081f33 68%);padding:32px}
+.login-box{max-width:440px;border-radius:24px;padding:44px 38px;box-shadow:0 28px 80px #0004;border:1px solid #d5e5ec}
+.nexus-brandmark{display:grid;place-items:center;background:linear-gradient(145deg,#12829b,#0c405a);border:1px solid #6cc6d4;color:white;width:44px;height:44px;border-radius:12px;font-size:1.4rem;font-weight:800;letter-spacing:-.05em;flex-shrink:0}
+.login-box .nexus-brandmark{margin:0 auto 18px;width:62px;height:62px;font-size:2rem}
+.login-box h1{letter-spacing:.12em;font-weight:800;font-size:1.5rem;margin-bottom:5px}
+.nexus-login-tag{font-size:.62rem;color:#527389;letter-spacing:.13em;font-weight:700;display:block;margin-bottom:18px}
+.dashboard .header{background:#09263d;border-bottom:3px solid #1695a8;padding:18px 0;box-shadow:0 5px 18px #09263d18}
+.dashboard .header-inner{max-width:1560px;gap:20px;flex-wrap:wrap}
+.nexus-brand{display:flex;align-items:center;gap:12px}.nexus-brand h1{font-size:1.17rem;letter-spacing:.13em;font-weight:800;margin:0}.nexus-brand small{display:block;color:#a1c4cf;font-size:.58rem;font-weight:700;letter-spacing:.12em;margin-top:5px}
+.header-actions{flex-wrap:wrap}.dashboard .container{max-width:1560px;padding:24px 28px 54px}
+.dashboard .stats{gap:12px;margin-bottom:18px}.dashboard .stat-card{border:1px solid #d9e5ed;border-radius:14px;box-shadow:none;padding:17px 19px}.dashboard .stat-card .number{color:#0c536b}
+.dashboard .v7-tabs{background:#fff;border:1px solid #d8e3ea;border-radius:14px;padding:7px;gap:6px;margin:12px 0 22px;box-shadow:0 3px 12px #142e4308}
+.dashboard .v7-tab{color:#496173;border-radius:9px;font-weight:700;min-height:43px}.dashboard .v7-tab.active{background:#0d4d66!important;color:#fff!important;border-color:#0d4d66!important}
+.dashboard .filters-panel,.dashboard .table-wrapper,.dashboard .v7-panel,.dashboard .phx10-panel,.dashboard .nb-panel,.dashboard .pxe-panel{border-radius:15px;border:1px solid #d9e5ec;box-shadow:0 3px 13px #102c4708}
+.v7-drawer{border-left:1px solid #c5d7e3}.v7-drawer-head{background:#0a3049!important;color:#fff!important}.v7-drawer-head h2,.v7-drawer-head small,.v7-drawer-head p{color:#fff!important}
+#nexusView[hidden]{display:none!important}#nexusView{display:grid;gap:20px}
+.nexus-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(112deg,#092a43,#126179);color:white;padding:32px 34px;border-radius:20px;box-shadow:0 10px 24px #14364f1c}
+.nexus-hero span,.nexus-head span:first-child{font-size:.65rem;font-weight:800;letter-spacing:.13em}.nexus-hero span{color:#9edbe3}.nexus-hero h2{font-size:clamp(1.5rem,3vw,2.2rem);margin:9px 0 8px;line-height:1.16;letter-spacing:-.035em}
+.nexus-hero p{font-size:.9rem;color:#d1e9ec;max-width:650px;line-height:1.6}.nexus-hero button{border:1px solid #8ccbd2;background:#fff;color:#11546c;padding:12px 16px;border-radius:10px;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
+.nexus-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.nexus-kpis article{background:#fff;border:1px solid #d9e5ed;border-radius:15px;padding:21px;display:grid;gap:8px}.nexus-kpis article span{font-size:.65rem;font-weight:800;letter-spacing:.12em;color:#597388}.nexus-kpis strong{font-size:2rem;color:#0d536d;letter-spacing:-.04em}.nexus-kpis small{font-size:.78rem;color:#627a8b}
+.nexus-workspace{background:#fff;border:1px solid #d9e5ed;border-radius:18px;padding:24px;box-shadow:0 6px 25px #163a5010}.nexus-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.nexus-head span:first-child{color:#13768b}.nexus-head h3{font-size:1.32rem;margin:6px 0}.nexus-head p{font-size:.82rem;color:#607689}.nexus-tag{background:#e6f1f4;color:#166078;padding:7px 11px;border-radius:7px;font-size:.65rem;font-weight:800;letter-spacing:.08em}
+#nexusNotice{padding:12px 15px;margin:12px 0 18px;background:#edf6f7;color:#17566c;border:1px solid #cce6eb;border-radius:9px;font-size:.82rem;line-height:1.5}#nexusNotice[data-kind=warn]{background:#fff6e7;color:#815b21;border-color:#efd8a8}#nexusNotice[data-kind=ok]{background:#e8f5ef;color:#1d6949;border-color:#b9dfca}
+.nexus-controls{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:20px}.nexus-controls label{display:grid;gap:7px;font-weight:700;font-size:.77rem;color:#476377}.nexus-controls input,.nexus-controls select{width:100%;min-height:43px;border:1px solid #cfdee6;border-radius:9px;padding:10px 12px;color:#183d53;font:inherit;background:#f9fbfc}
+.nexus-table-wrap{overflow:auto;border:1px solid #d9e5ed;border-radius:12px}.nexus-table-wrap table{min-width:920px;width:100%;border-collapse:collapse}.nexus-table-wrap th{background:#f0f5f7;color:#456175;font-size:.68rem;letter-spacing:.06em}.nexus-table-wrap td{font-size:.8rem;padding:15px 12px;vertical-align:middle}.nexus-table-wrap td strong,.nexus-table-wrap td small{display:block}.nexus-table-wrap td small{margin-top:5px;color:#637a8a;font-size:.71rem;overflow-wrap:anywhere}.nexus-actions{display:flex;gap:7px;white-space:nowrap}.nexus-send,.nexus-ghost{border:1px solid #c9dce5;border-radius:8px;padding:9px 11px;font:inherit;font-size:.75rem;font-weight:700;cursor:pointer;color:#15566e;background:#fff}.nexus-send{background:#0c647d;border-color:#0c647d;color:#fff}.nexus-send:disabled,.nexus-ghost:disabled{opacity:.45;cursor:not-allowed}
+.nexus-status{display:inline-block;padding:5px 8px;border-radius:6px;background:#e9eef1;color:#4a6475;font-size:.7rem;font-weight:700;white-space:nowrap}.nexus-status.sent{background:#ddf3e6;color:#176442}.nexus-status.pending{background:#d9edf5;color:#205d7a}.nexus-status.blocked{background:#ffeed7;color:#81591b}
+.nexus-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0;font-size:.78rem;color:#60788a}.nexus-foot{font-size:.73rem;line-height:1.55;color:#60788a;border-top:1px solid #e0e9ee;padding-top:14px}
+@media(max-width:700px){.dashboard .container{padding:14px}.nexus-hero{align-items:flex-start;flex-direction:column;padding:22px}.nexus-kpis{grid-template-columns:1fr}.nexus-controls{grid-template-columns:1fr}.nexus-workspace{padding:15px}.nexus-head{align-items:flex-start}.nexus-tag{display:none}}
+</style>
 </head>
 <body>
 <!-- Tela de Login -->
     <div class="login-screen" id="loginScreen">
         <div class="login-box">
-            <h1>Phoenix Admin</h1>
-            <p>Entre com seu e-mail e senha cadastrados no <strong>Supabase Auth</strong>.</p>
+            <div class="nexus-brandmark" aria-hidden="true">N</div><h1>PHOENIX NEXUS</h1><span class="nexus-login-tag">MARKETING · INTELIGÊNCIA COMERCIAL</span>
+            <p>Acesse sua central de oportunidades com as credenciais da equipe Phoenix.</p>
             <input type="email" id="adminEmail" placeholder="E-mail do administrador" autocomplete="username" inputmode="email" aria-label="E-mail do administrador" />
             <input type="password" id="adminPassword" placeholder="Senha do Supabase Auth" autocomplete="current-password" aria-label="Senha do Supabase Auth" />
             <button id="adminLoginBtn" onclick="fazerLogin()">Entrar com segurança</button>
@@ -1188,7 +1219,7 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
     <div class="dashboard" id="dashboard">
         <div class="header">
             <div class="header-inner">
-                <h1>Phoenix Intelligence V10.2 — ADM Universal</h1>
+                <div class="nexus-brand"><span class="nexus-brandmark" aria-hidden="true">N</span><div><h1>PHOENIX NEXUS</h1><small>INTELIGÊNCIA DE MARKETING &amp; VENDAS</small></div></div>
                 <div class="header-actions">
                     <button class="btn-refresh" id="headerRefreshBtn" onclick="atualizarDados()">↻ Atualizar</button><button class="btn-refresh" type="button" onclick="testSupabaseConnectionV84()">✓ Testar conexão</button><span id="connectionStatusV84" style="font-size:.72rem;font-weight:700;opacity:.9">Supabase: não testado</span><span id="adminIdentityV89" style="font-size:.68rem;opacity:.85" title="Sessão autenticada no Supabase">Não autenticado</span>
                     <button onclick="abrirLoginSorteio()">🎉 Sorteio</button>
@@ -1229,14 +1260,25 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
 
 
             <div class="v7-tabs" role="tablist" aria-label="Visões do painel">
+                <button class="v7-tab" id="nexusTab" type="button">◈ Central de leads</button>
                 <button class="v7-tab active" id="v8TabEvent" type="button" onclick="setPainelV7('event')">Evento ao vivo</button>
                 <button class="v7-tab" id="v7TabCommercial" type="button" onclick="setPainelV7('commercial')">Inteligência Comercial</button>
-                <button class="v7-tab" id="v7TabBase" type="button" onclick="setPainelV7('base')">Base Universal</button>
+                <button class="v7-tab" id="v7TabBase" type="button" onclick="setPainelV7('base')">Base completa</button>
                 <button class="v7-tab" id="v7TabExperience" type="button" onclick="setPainelV7('experience')">✦ Phoenix Experience</button>
                 <button class="v7-tab" id="phx10Tab" type="button" onclick="setPainelV7('projects')">▦ Projetos &amp; Fichas</button>
                 <button class="v7-tab" id="novBlueTab" type="button" onclick="phoenixNovBlue.open()">◈ Novembro Azul B2C</button>
             </div>
 
+<section id="nexusView" hidden aria-label="Central comercial Phoenix Nexus">
+ <div class="nexus-hero"><div><span>PHOENIX NEXUS / LEAD BRIDGE V1</span><h2>Do primeiro contato à oportunidade.</h2><p>Centralize as captações de suas campanhas, revise a ficha e encaminhe ao sistema de gestão com rastreabilidade.</p></div><button id="nexusRefresh" type="button">↻ Atualizar captações</button></div>
+ <div class="nexus-kpis"><article><span>BASE DE CAPTAÇÃO</span><strong id="nexusTotal">0</strong><small>Todos os leads disponíveis</small></article><article><span>ENTRADAS HOJE</span><strong id="nexusToday">0</strong><small>Novas oportunidades</small></article><article><span>INTEGRAÇÕES NA PÁGINA</span><strong id="nexusPageSent">—</strong><small>Confirmadas no destino</small></article></div>
+ <div class="nexus-workspace"><div class="nexus-head"><div><span>GESTÃO DE OPORTUNIDADES</span><h3>Caixa de entrada comercial</h3><p>Envio manual, individual, com a ficha PDF da campanha.</p></div><span class="nexus-tag">LEAD BRIDGE</span></div>
+ <div id="nexusNotice" role="status" aria-live="polite" data-kind="info">Aguardando consulta.</div>
+ <div class="nexus-controls"><label>Buscar lead<input type="search" id="nexusSearch" placeholder="Nome, e-mail, CNPJ ou produto"></label><label>Origem da captação<select id="nexusSource"><option value="">Todas as origens</option></select></label></div>
+ <div class="nexus-table-wrap"><table><thead><tr><th>Lead / contato</th><th>Origem / campanha</th><th>Interesse</th><th>Captado em</th><th>Integração</th><th>Ações</th></tr></thead><tbody id="nexusRows"><tr><td colspan="6">Carregando...</td></tr></tbody></table></div>
+ <div class="nexus-pagination"><span id="nexusPagination">Página 1</span><div><button class="nexus-ghost" id="nexusPrev" type="button">Anterior</button> <button class="nexus-ghost" id="nexusNext" type="button">Próxima</button></div></div>
+ <div class="nexus-foot">Dados pessoais: confira a finalidade comercial e as informações contidas no PDF antes do envio. Uma falha de confirmação exige conferência no destino; não há envio automático.</div></div>
+ </section>
             <section id="novBlueAdm" class="nb-admin" hidden aria-label="Leads consentidos Phoenix Azul 360°">
  <header class="nb-hero"><div><span>PHOENIX INTELLIGENCE · CAMPANHA 2026</span><h2>Novembro Azul · Saúde Financeira B2C</h2><p>Veja os participantes que solicitaram contato, o índice educativo informado e a situação dos seguros. Nenhum valor de salário, farmácia ou outra despesa é enviado a este painel.</p></div><button type="button" id="novBlueRefresh">↻ Atualizar leads</button></header>
  <div class="nb-kpis"><article><small>Leads consentidos</small><strong id="novBlueTotal">0</strong></article><article><small>Índice médio declarado</small><strong id="novBlueAvg">—</strong></article><article><small>Contatos solicitados</small><strong id="novBlueContact">0</strong></article></div>
@@ -1676,6 +1718,7 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
             document.getElementById('drawScreen').style.display = 'none';
             document.getElementById('dashboard').style.display = 'block';
             await carregarLeads();
+            window.PhoenixNexus?.open();
         }
         async function fazerLogin() {
             if (v89LoginBusy) return;
@@ -4065,8 +4108,8 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
    $('phx10FichaContent').innerHTML=html;
  }
  function pdfText(v){return str(v).normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').slice(0,3500)}
- async function exportPdf(){
-   if(state.v9Selected){const b=$('phx10PdfButton');try{if(b){b.disabled=true;b.textContent='PREPARANDO PDF...'}await exportV9Pdf(state.v9Selected)}catch(e){alert('PDF indisponível: '+str(e.message||e))}finally{if(b){b.disabled=false;b.textContent='⇩ GERAR PDF DA FICHA'}}return;}
+ async function exportPdf(mode){
+   if(state.v9Selected&&mode!=='bridge'){const b=$('phx10PdfButton');try{if(b){b.disabled=true;b.textContent='PREPARANDO PDF...'}await exportV9Pdf(state.v9Selected)}catch(e){alert('PDF indisponível: '+str(e.message||e))}finally{if(b){b.disabled=false;b.textContent='⇩ GERAR PDF DA FICHA'}}return;}
    if(!state.lead)return;
    const btn=$('phx10PdfButton');if(btn){btn.disabled=true;btn.textContent='PREPARANDO PDF...'}
    try{
@@ -4075,7 +4118,7 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
      if(state.lead!==ref)throw Error('A seleção mudou. Abra a ficha novamente.');
      const ctor=window.jspdf?.jsPDF;if(!ctor)throw Error('Biblioteca jsPDF não carregada. Atualize o navegador.');
      const doc=new ctor({unit:'mm',format:'a4',compress:true});const w=210,left=16,right=194,pink=state.project==='outubro_rosa',accent=pink?[178,59,105]:state.project==='natal_phoenix_2026'?[174,132,62]:[37,104,171],navy=[17,47,83];let y=0;
-     function header(){doc.setFillColor(...navy);doc.rect(0,0,210,31,'F');doc.setFillColor(...accent);doc.rect(0,31,210,1.5,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('PHOENIX | INTELLIGENCE',left,13);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(pdfText($('phx10FichaTitle').textContent),left,23);y=42}
+     function header(){doc.setFillColor(...navy);doc.rect(0,0,210,31,'F');doc.setFillColor(...accent);doc.rect(0,31,210,1.5,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('PHOENIX | INTELLIGENCE',left,13);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(pdfText(mode==='bridge'?label(state.project):$('phx10FichaTitle').textContent),left,23);y=42}
      function space(h=8){if(y+h>276){doc.addPage();header()}}
      function title(t){space(13);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...navy);doc.text(pdfText(t).toUpperCase().slice(0,115),left,y);y+=8;}
      function row(k,v){if(!pdfText(v))return;const name=pdfText(k),value=pdfText(v);doc.setFont('helvetica','bold');doc.setTextColor(...navy);doc.setFontSize(8);const labels=doc.splitTextToSize(name,175);space(labels.length*4+7);labels.forEach(t=>{doc.text(t,left,y);y+=3.9});doc.setFont('helvetica','normal');doc.setTextColor(62,82,101);doc.setFontSize(8);const lines=doc.splitTextToSize(value,176);for(const s of lines){space(4.2);doc.text(s,left,y);y+=4.05}y+=3.2;}
@@ -4113,12 +4156,12 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
      }
      const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setDrawColor(217,225,235);doc.line(left,282,right,282);doc.setTextColor(115,129,143);doc.setFontSize(7);doc.text('Phoenix Insurance · Uso interno · Contém dados pessoais',left,289);doc.text(i+' / '+pages,right,289,{align:'right'})}
      const normalized=(ref.nome||'Lead').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').slice(0,40)||'Lead';
-     const file='Phoenix_Ficha_'+state.project+'_'+normalized+'_'+new Date().toISOString().slice(0,10)+'.pdf';doc.save(file);
+     const file='Phoenix_Ficha_'+state.project+'_'+normalized+'_'+new Date().toISOString().slice(0,10)+'.pdf';if(mode==='bridge'){if(state.source.includes('Consulta complementar indisponível'))throw Error('Ficha complementar indisponível; atualize e tente novamente.');return doc.output('blob');}doc.save(file);
      const db=client();try{const user=await db?.auth.getUser();if(db&&user?.data?.user?.id&&ref.id&&state.project!=='outros'){
        const log=await db.from('phoenix_form_pdf_exports').insert({lead_id:ref.id,submission_id:state.submission?.id||null,form_key:state.project,document_name:file,generated_by:user.data.user.id,template_version:state.project==='natal_phoenix_2026'?'10.5-natal':'10.4-do',report_metadata:{action:'download_iniciado',source:state.source}});
        if(log.error)console.warn('[Phoenix projetos] auditoria de PDF:',log.error.message);
      }}catch(e){console.warn('[Phoenix projetos] sem auditoria:',e)}
-   }catch(e){console.error('[Phoenix projetos] PDF:',e);alert('Não foi possível gerar o PDF. '+str(e.message||e))}
+   }catch(e){console.error('[Phoenix projetos] PDF:',e);if(mode==='bridge')throw e;alert('Não foi possível gerar o PDF. '+str(e.message||e))}
    finally{if(btn){btn.disabled=false;btn.textContent='⇩ GERAR PDF DA FICHA'}}
  }
  const originalSet=window.setPainelV7;
@@ -4144,12 +4187,13 @@ body.phx-project-mode .dashboard>.container{max-width:1440px}
  $('phx10PdfButton').addEventListener('click',exportPdf);
  $('phx10ReloadButton').addEventListener('click',async()=>{if(state.v9Selected){const id=state.v9Selected.submission_id;try{await loadV9();openV9(id);render()}catch(e){message('Falha ao reconsultar: '+str(e.message||e))}}else if(state.lead)load(state.lead)});
  // Central de projetos acessível a qualquer momento, sem interferir com a atualização automática do evento.
- window.phx10Projects={refresh,render,clearV9:()=>{state.v9Selected=null},open:()=>window.setPainelV7('projects')};
+ window.phx10Projects={refresh,render,clearV9:()=>{state.v9Selected=null},open:()=>window.setPainelV7('projects'),bridgePdf:async lead=>{await load(lead);if(state.lead!==lead)throw Error('Seleção alterada. Tente novamente.');return exportPdf('bridge');}};
 })();
 </script>
 
 <script defer src="nov-blue-adm.js"></script>
 <script src="talent_module.js"></script>
 <script src="jarvis_v3.js"></script>
+<script src="nexus-bridge.js"></script>
 </body>
 </html>
