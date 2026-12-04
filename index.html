@@ -3978,15 +3978,15 @@ body.phx-project-mode .dashboard>.container{max-width:1560px!important}
  }
  function natalData(lead){
    const fields={};
-   str(lead?.segmento).split(/\s*\|\s*/).forEach(part=>{const i=part.indexOf(':');if(i>0){const key=part.slice(0,i).trim().toLowerCase();if(key==='interesse'||key==='consentimento contato'||key==='cadastro')fields[key]=part.slice(i+1).trim();}});
-   return {interest:str(lead?.interesse)||fields.interesse||'',consent:fields['consentimento contato']||'',submitted:fields.cadastro||''};
+   str(lead?.segmento).split(/\s*\|\s*/).forEach(part=>{const i=part.indexOf(':');if(i>0){const key=part.slice(0,i).trim().toLowerCase();if(key==='interesse'||key==='consentimento contato'||key==='cadastro'||key==='oferta selecionada')fields[key]=part.slice(i+1).trim();}});
+   return {interest:str(lead?.interesse)||fields.interesse||'',consent:fields['consentimento contato']||'',submitted:fields.cadastro||'',offer:fields['oferta selecionada']||''};
  }
  function natalComplete(lead){const d=natalData(lead);return [lead?.nome,lead?.email,lead?.telefone,d.interest,d.consent].every(v=>!!str(v));}
  function natalSections(lead){
    const d=natalData(lead), missing='Não informado no cadastro';
    return [
      ['01 · Dados do cliente',[['Nome completo',str(lead?.nome)||missing],['E-mail',str(lead?.email)||missing],['WhatsApp / telefone',str(lead?.telefone)||missing]]],
-     ['02 · Interesse e autorização de contato',[['Seguro / produto de interesse',d.interest||missing],['Consentimento para contato',d.consent||'Não registrado']]],
+     ['02 · Interesse e autorização de contato',[['Seguro / produto de interesse',d.interest||missing],['Oferta selecionada na campanha',d.offer||'Não registrada'],['Consentimento para contato',d.consent||'Não registrado']]],
      ['03 · Origem do cadastro',[['Projeto','Natal Phoenix 2026'],['Origem',str(lead?.origem)||missing],['Campanha',str(lead?.campanha)||missing],['Data de envio',d.submitted||date(lead?.created_at)]]]
    ];
  }
