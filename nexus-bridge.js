@@ -24,8 +24,9 @@ function setSources(){
  if(items.includes(prev))el.value=prev;
 }
 function list(){
- const q=norm($('nexusSearch').value),src=$('nexusSource').value;
- return todosLeads.filter(l=>leadId(l)&&(!src||source(l)===src)&&(!q||norm([l.nome,l.email,l.telefone,l.cnpj,l.interesse,l.campanha,source(l)].join(' ')).includes(q))).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+ const q=norm($('nexusSearch').value),src=$('nexusSource').value,priority=$('nexusPriority').value,start=$('nexusDateStart').value,end=$('nexusDateEnd').value;
+ const day=l=>{const d=new Date(l.created_at);return l.created_at&&Number.isFinite(d.getTime())?d.toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}):''};
+ return todosLeads.filter(l=>leadId(l)&&(!src||source(l)===src)&&(!priority||norm(getPrioridadeComercial(l))===priority)&&(!start||day(l)&&day(l)>=start)&&(!end||day(l)&&day(l)<=end)&&(!q||norm([l.nome,l.email,l.telefone,l.cnpj,l.interesse,l.campanha,l.segmento,l.placa,source(l)].join(' ')).includes(q))).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
 }
 function statusOf(l){const s=current.get(leadId(l));if(noContact(l))return ['Restrição de contato','blocked'];if(!known)return ['A consultar','neutral'];return {sent:['Integrado','sent'],sending:['Em processamento','pending'],uncertain:['Conferir destino','blocked'],failed:['Rejeitado','blocked']}[s?.status]||['Não enviado','neutral']}
 function integration(){
@@ -53,7 +54,7 @@ function table(){
  $('nexusRows').innerHTML=rows.length?rows.map(l=>{
   const id=leadId(l),s=current.get(id),[label,cls]=statusOf(l),blocked=noContact(l)||['sent','sending','uncertain'].includes(s?.status),selected=prepared?.id===id;
   const date=l.created_at?new Date(l.created_at).toLocaleString('pt-BR'):'—';
-  return '<tr><td><strong>'+esc(l.nome||'Sem nome')+'</strong><small>'+esc(l.email||l.telefone||'Sem contato')+'</small></td><td><strong>'+esc(source(l))+'</strong><small>'+esc(l.campanha||'—')+'</small></td><td>'+esc(getInteresse(l)||'—')+'</td><td>'+esc(date)+'</td><td><span class="nexus-status '+cls+'">'+esc(label)+'</span>'+(s?.remote_id?'<small>ID: '+esc(s.remote_id)+'</small>':'')+'</td><td><div class="nexus-actions"><button type="button" class="nexus-ghost" data-nexus-ficha="'+esc(id)+'" '+(busy?'disabled':'')+'>Ficha</button><button type="button" class="nexus-ghost" data-nexus-pdf="'+esc(id)+'" '+(busy?'disabled':'')+'>'+(selected?'Reabrir PDF':'Revisar PDF')+'</button><button type="button" class="nexus-send" data-nexus-send="'+esc(id)+'" '+(!ready||!known||blocked||busy||!canSend()?'disabled':'')+'>'+(s?.status==='sent'?'Enviado':'Enviar + PDF')+'</button></div></td></tr>';
+  return '<tr><td><strong>'+esc(l.nome||'Sem nome')+'</strong><small>'+esc(l.email||l.telefone||'Sem contato')+'</small></td><td><strong>'+esc(source(l))+'</strong><small>'+esc(l.campanha||'—')+'</small></td><td>'+esc(getInteresse(l)||'—')+'<small>'+esc(getPrioridadeComercial(l)||'')+'</small></td><td>'+esc(date)+'</td><td><span class="nexus-status '+cls+'">'+esc(label)+'</span>'+(s?.remote_id?'<small>ID: '+esc(s.remote_id)+'</small>':'')+'</td><td><div class="nexus-actions"><button type="button" class="nexus-ghost" data-nexus-ficha="'+esc(id)+'" '+(busy?'disabled':'')+'>Ficha</button><button type="button" class="nexus-ghost" data-nexus-pdf="'+esc(id)+'" '+(busy?'disabled':'')+'>'+(selected?'Reabrir PDF':'Revisar PDF')+'</button><button type="button" class="nexus-send" data-nexus-send="'+esc(id)+'" '+(!ready||!known||blocked||busy||!canSend()?'disabled':'')+'>'+(s?.status==='sent'?'Enviado':'Enviar + PDF')+'</button></div></td></tr>';
  }).join(''):'<tr><td colspan="6" class="empty">Nenhum lead nesta seleção.</td></tr>';
 }
 async function render(){
@@ -67,7 +68,7 @@ async function render(){
  if(generation===seq)table();
 }
 function open(){window.setPainelV7('base');$('universalBaseView').hidden=true;$('nexusView').hidden=false;$('v7TabBase').classList.remove('active');$('nexusTab').classList.add('active');setSources();render();}
-function close(){$('nexusView').hidden=true;$('nexusTab').classList.remove('active');prepared=null;++seq;}
+function close(){closeComplement();$('nexusView').hidden=true;$('nexusTab').classList.remove('active');prepared=null;++seq;}
 function find(id){return todosLeads.find(l=>leadId(l)===id)}
 function preview(blob,id,win){const url=URL.createObjectURL(blob);if(win&&!win.closed){win.location.href=url;}else{const a=document.createElement('a');a.href=url;a.download='Phoenix_Ficha_'+id+'.pdf';a.click()}setTimeout(()=>URL.revokeObjectURL(url),120000)}
 async function review(id){
@@ -98,6 +99,29 @@ $('nexusTab').addEventListener('click',open);
 document.querySelector('.v7-tabs')?.addEventListener('click',e=>{if(e.target.closest('button')&&e.target.closest('button').id!=='nexusTab')close()},true);
 $('nexusSearch').addEventListener('input',()=>{page=0;render()});
 $('nexusSource').addEventListener('change',()=>{page=0;render()});
+['nexusPriority','nexusDateStart','nexusDateEnd'].forEach(id=>$(id).addEventListener('change',()=>{page=0;render()}));
+$('nexusClear').addEventListener('click',()=>{['nexusSearch','nexusSource','nexusPriority','nexusDateStart','nexusDateEnd'].forEach(id=>$(id).value='');page=0;render()});
+const auxiliary={experience:'experienceView',novblue:'novBlueAdm',talent:'ptView'};
+function closeComplement(reset=true){
+ window.PXExperience?.close();
+ window.PhoenixTalentRH?.inline(false);
+ for(const id of Object.values(auxiliary)){const el=$(id);if(el)el.hidden=true;}
+ if($('novBlueDetail')){$('novBlueDetail').hidden=true;$('novBlueDetail').textContent=''}
+ if($('novBlueTableBody'))$('novBlueTableBody').textContent='';
+ if($('pxeRows'))$('pxeRows').textContent='';
+ if(reset){$('nexusRecordSource').value='';$('nexusComplement').open=false;}
+}
+function selectComplement(){
+ const value=$('nexusRecordSource').value;closeComplement(false);
+ if(value==='projects') {window.setPainelV7('projects');return;}
+ const el=$(auxiliary[value]);if(!el)return;
+ $('nexusRecordHost').appendChild(el);el.hidden=false;
+ if(value==='experience')window.PXExperience?.open();
+ if(value==='novblue')window.phoenixNovBlue?.refresh();
+ if(value==='talent')window.PhoenixTalentRH?.inline(true);
+}
+$('nexusRecordSource').addEventListener('change',selectComplement);
+$('nexusComplement').addEventListener('toggle',()=>{if(!$('nexusComplement').open)closeComplement(false);else if($('nexusRecordSource').value)selectComplement()});
 $('nexusPrev').addEventListener('click',()=>{page--;render()});
 $('nexusNext').addEventListener('click',()=>{page++;render()});
 $('nexusRefresh').addEventListener('click',async()=>{await carregarLeads(true);setSources();render()});
